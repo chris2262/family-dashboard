@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>우리 가족 대시보드</title>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --card: #ffffff;
+      --text: #1b1e28;
+      --muted: #687082;
+      --line: #e7eaf2;
+      --accent: #2f6fed;
+      --accent-soft: #eaf1ff;
+      --ok: #1f9d63;
+      --ok-soft: #e8f8f0;
+      --warn: #d97706;
+      --warn-soft: #fff6e6;
+      --shadow: 0 6px 20px rgba(24, 32, 56, 0.06);
+      --radius: 18px;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #11131a;
+        --card: #1b1f2a;
+        --text: #f2f4f8;
+        --muted: #9aa3b5;
+        --line: #2a3040;
+        --accent: #5b93ff;
+        --accent-soft: rgba(91, 147, 255, 0.16);
+        --ok: #34c77b;
+        --ok-soft: rgba(52, 199, 123, 0.16);
+        --warn: #f59e0b;
+        --warn-soft: rgba(245, 158, 11, 0.15);
+        --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .title-area h1 {
+      margin: 0;
+      font-size: 1.45rem;
+      letter-spacing: -0.02em;
+    }
+    .title-area .sub {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-top: 2px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .badge.local {
+      background: var(--warn-soft);
+      color: var(--warn);
+    }
+    .badge.live {
+      background: var(--ok-soft);
+      color: var(--ok);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 16px;
+    }
+    @media (max-width: 780px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .card-head h2 {
+      margin: 0;
+      font-size: 1.12rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn {
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    input[type="text"], input[type="date"] {
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--text);
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 0.94rem;
+      outline: none;
+    }
+    input[type="text"]:focus, input[type="date"]:focus {
+      border-color: var(--accent);
+    }
+    .school-picker {
+      background: var(--bg);
+      border: 1px dashed var(--line);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .school-results {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 10px;
+      max-height: 180px;
+      overflow-y: auto;
+    }
+    .school-item {
+      text-align: left;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    .school-item:hover { border-color: var(--accent); }
+    .meal-days {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .meal-day {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 13px 14px;
+      background: var(--bg);
+    }
+    .meal-day.today {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .meal-day-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+    .meal-cal {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .meal-menu {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 0.94rem;
+    }
+    .meal-menu li { margin: 2px 0; }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .tab {
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .tab.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .todo-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .todo-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      cursor: pointer;
+      user-select: none;
+    }
+    .todo-item.done {
+      background: var(--ok-soft);
+      border-color: transparent;
+    }
+    .todo-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      flex: 1;
+    }
+    .check-box {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      border: 2px solid var(--muted);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      font-weight: 800;
+      color: #fff;
+      background: var(--card);
+    }
+    .todo-item.done .check-box {
+      background: var(--ok);
+      border-color: var(--ok);
+    }
+    .todo-text {
+      font-size: 0.98rem;
+      font-weight: 600;
+      word-break: break-word;
+    }
+    .todo-item.done .todo-text {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+    .del-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 1rem;
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 8px;
+    }
+    .del-btn:hover { color: #e5484d; }
+    .empty {
+      color: var(--muted);
+      font-size: 0.92rem;
+      padding: 12px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="title-area">
+        <h1 id="familyTitle">우리 가족 대시보드</h1>
+        <div class="sub" id="todayLabel"></div>
+      </div>
+      <div class="badge local" id="syncBadge">연결 확인 중...</div>
+    </header>
+
+    <div class="grid">
+      <!-- 왼쪽: 학교 식단 -->
+      <section class="card">
+        <div class="card-head">
+          <h2>🍱 학교 급식 식단</h2>
+          <button class="btn" id="changeSchoolBtn" type="button" style="display:none;">학교 변경</button>
+        </div>
+
+        <div id="schoolPicker" class="school-picker" style="display:none;">
+          <div style="font-weight:600; font-size:0.93rem; margin-bottom:8px;">학교 이름을 검색해서 선택해 주세요</div>
+          <div class="row">
+            <input type="text" id="schoolSearchInput" placeholder="예: 옥정초등학교" style="flex:1; min-width:160px;" />
+            <button class="btn primary" id="schoolSearchBtn" type="button">검색</button>
+          </div>
+          <div class="school-results" id="schoolResults"></div>
+        </div>
+
+        <div id="selectedSchoolName" style="font-weight:700; margin-bottom:10px; display:none;"></div>
+        <div class="row" style="margin-bottom:12px;">
+          <button class="btn" id="prevWeekBtn" type="button">◀ 지난주</button>
+          <button class="btn" id="thisWeekBtn" type="button">이번 주</button>
+          <button class="btn" id="nextWeekBtn" type="button">다음주 ▶</button>
+        </div>
+        <div id="mealStatus" class="empty"></div>
+        <div id="mealDays" class="meal-days"></div>
+      </section>
+
+      <!-- 오른쪽: 아이들 오늘 할 일 -->
+      <section class="card">
+        <div class="card-head">
+          <h2>✅ 오늘 할 일</h2>
+          <button class="btn" id="resetDoneBtn" type="button">완료 초기화</button>
+        </div>
+
+        <div class="tabs" id="childTabs"></div>
+
+        <form id="todoForm" class="row">
+          <input type="text" id="todoInput" placeholder="할 일을 적어주세요 (예: 수학 익힘책)" style="flex:1; min-width:150px;" />
+          <button class="btn primary" type="submit">추가</button>
+        </form>
+
+        <div id="todoList" class="todo-list"></div>
+      </section>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script type="module">
+    const cfg = window.FAMILY_CONFIG || {};
+    document.getElementById("familyTitle").textContent = cfg.familyTitle || "우리 가족 대시보드";
+
+    const now = new Date();
+    const weekNames = ["일", "월", "화", "수", "목", "금", "토"];
+    document.getElementById("todayLabel").textContent =
+      `${now.getFullYear()}년 ${now.getMonth() + 1}월 ${now.getDate()}일 (${weekNames[now.getDay()]})`;
+
+    // ---------- 날짜 유틸 ----------
+    function fmtYmd(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}${m}${day}`;
+    }
+    function getMonday(d) {
+      const copy = new Date(d);
+      const day = copy.getDay();
+      const diff = day === 0 ? -6 : 1 - day;
+      copy.setDate(copy.getDate() + diff);
+      copy.setHours(0, 0, 0, 0);
+      return copy;
+    }
+
+    // ---------- 학교 식단 (NEIS Open API) ----------
+    let currentMonday = getMonday(now);
+    const savedSchool = JSON.parse(localStorage.getItem("family_school") || "null");
+    let school = (cfg.school && cfg.school.schoolCode) ? cfg.school : savedSchool;
+
+    const schoolPicker = document.getElementById("schoolPicker");
+    const changeSchoolBtn = document.getElementById("changeSchoolBtn");
+    const selectedSchoolName = document.getElementById("selectedSchoolName");
+    const mealStatus = document.getElementById("mealStatus");
+    const mealDays = document.getElementById("mealDays");
+
+    function renderSchoolHeader() {
+      if (school && school.schoolCode) {
+        schoolPicker.style.display = "none";
+        changeSchoolBtn.style.display = "inline-block";
+        selectedSchoolName.style.display = "block";
+        selectedSchoolName.textContent = `🏫 ${school.schoolName}`;
+      } else {
+        schoolPicker.style.display = "block";
+        changeSchoolBtn.style.display = "none";
+        selectedSchoolName.style.display = "none";
+        mealDays.innerHTML = "";
+        mealStatus.textContent = "위에서 학교를 선택하면 이번 주 식단이 바로 보여요.";
+      }
+    }
+
+    changeSchoolBtn.addEventListener("click", () => {
+      schoolPicker.style.display = schoolPicker.style.display === "none" ? "block" : "none";
+    });
+
+    document.getElementById("schoolSearchBtn").addEventListener("click", searchSchool);
+    document.getElementById("schoolSearchInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") searchSchool();
+    });
+
+    async function searchSchool() {
+      const q = document.getElementById("schoolSearchInput").value.trim();
+      const box = document.getElementById("schoolResults");
+      if (!q) return;
+      box.innerHTML = '<div class="empty">학교 찾는 중...</div>';
+      try {
+        const keyParam = cfg.school?.neisApiKey ? `&KEY=${encodeURIComponent(cfg.school.neisApiKey)}` : "";
+        const url = `https://open.neis.go.kr/hub/schoolInfo?Type=json&pIndex=1&pSize=15&SCHUL_NM=${encodeURIComponent(q)}${keyParam}`;
+        const res = await fetch(url);
+        const data = await res.json();
+        const rows = data?.schoolInfo?.[1]?.row || [];
+        if (!rows.length) {
+          box.innerHTML = '<div class="empty">검색 결과가 없어요. 정확한 학교명을 입력해 보세요.</div>';
+          return;
+        }
+        box.innerHTML = "";
+        rows.forEach((r) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "school-item";
+          btn.textContent = `${r.SCHUL_NM} (${r.ATPT_OFCDC_SC_NM} · ${r.ORG_RDNMA || ""})`;
+          btn.addEventListener("click", () => {
+            school = {
+              officeCode: r.ATPT_OFCDC_SC_CODE,
+              schoolCode: r.SD_SCHUL_CODE,
+              schoolName: r.SCHUL_NM
+            };
+            localStorage.setItem("family_school", JSON.stringify(school));
+            renderSchoolHeader();
+            loadMeals();
+          });
+          box.appendChild(btn);
+        });
+      } catch (err) {
+        box.innerHTML = '<div class="empty">학교 검색 중 오류가 발생했어요.</div>';
+      }
+    }
+
+    async function loadMeals() {
+      if (!school || !school.schoolCode) return;
+      const from = new Date(currentMonday);
+      const to = new Date(currentMonday);
+      to.setDate(to.getDate() + 4); // 월~금
+
+      mealStatus.textContent = "식단 불러오는 중...";
+      mealDays.innerHTML = "";
+
+      try {
+        const keyParam = cfg.school?.neisApiKey ? `&KEY=${encodeURIComponent(cfg.school.neisApiKey)}` : "";
+        const url = `https://open.neis.go.kr/hub/mealServiceDietInfo?Type=json&pIndex=1&pSize=20&ATPT_OFCDC_SC_CODE=${school.officeCode}&SD_SCHUL_CODE=${school.schoolCode}&MLSV_FROM_YMD=${fmtYmd(from)}&MLSV_TO_YMD=${fmtYmd(to)}${keyParam}`;
+        const res = await fetch(url);
+        const data = await res.json();
+        const rows = data?.mealServiceDietInfo?.[1]?.row || [];
+        const todayYmd = fmtYmd(now);
+
+        if (!rows.length) {
+          mealStatus.textContent = "이 기간에 등록된 급식 정보가 없어요 (방학·휴업일 등).";
+          return;
+        }
+        mealStatus.textContent = "";
+        rows.forEach((r) => {
+          const ymd = r.MLSV_YMD;
+          const d = new Date(`${ymd.slice(0,4)}-${ymd.slice(4,6)}-${ymd.slice(6,8)}T00:00:00`);
+          const card = document.createElement("div");
+          card.className = "meal-day" + (ymd === todayYmd ? " today" : "");
+
+          const head = document.createElement("div");
+          head.className = "meal-day-head";
+          const title = document.createElement("span");
+          title.textContent = `${Number(ymd.slice(4,6))}월 ${Number(ymd.slice(6,8))}일 (${weekNames[d.getDay()]})` + (ymd === todayYmd ? " · 오늘" : "");
+          const cal = document.createElement("span");
+          cal.className = "meal-cal";
+          cal.textContent = r.CAL_INFO || "";
+          head.append(title, cal);
+
+          const ul = document.createElement("ul");
+          ul.className = "meal-menu";
+          String(r.DDISH_NM || "").split("<br/>").forEach((dish) => {
+            const clean = dish.replace(/\([0-9.]+\)/g, "").trim();
+            if (!clean) return;
+            const li = document.createElement("li");
+            li.textContent = clean;
+            ul.appendChild(li);
+          });
+
+          card.append(head, ul);
+          mealDays.appendChild(card);
+        });
+      } catch (e) {
+        mealStatus.textContent = "급식 정보를 불러오지 못했어요.";
+      }
+    }
+
+    document.getElementById("prevWeekBtn").addEventListener("click", () => {
+      currentMonday.setDate(currentMonday.getDate() - 7);
+      loadMeals();
+    });
+    document.getElementById("thisWeekBtn").addEventListener("click", () => {
+      currentMonday = getMonday(now);
+      loadMeals();
+    });
+    document.getElementById("nextWeekBtn").addEventListener("click", () => {
+      currentMonday.setDate(currentMonday.getDate() + 7);
+      loadMeals();
+    });
+
+    renderSchoolHeader();
+    loadMeals();
+
+    // ---------- 아이들 할 일 (Firebase Realtime DB 또는 로컬 연습 모드) ----------
+    const children = cfg.children || [
+      { id: "yeonsu", name: "연수", emoji: "🐣" },
+      { id: "sijin", name: "시진", emoji: "🐥" }
+    ];
+    let activeChild = children[0].id;
+    let todosByChild = {};
+
+    const syncBadge = document.getElementById("syncBadge");
+    const fbCfg = cfg.firebaseConfig || {};
+    const hasFirebase = Boolean(fbCfg.apiKey && fbCfg.databaseURL && fbCfg.projectId);
+
+    let dbRef = null;
+    let dbSet = null;
+
+    const DEFAULT_TODOS = {
+      yeonsu: [
+        { id: "t1", text: "학교 숙제하기", done: false },
+        { id: "t2", text: "피아노 연습", done: false },
+        { id: "t3", text: "책가방 미리 챙기기", done: false }
+      ],
+      sijin: [
+        { id: "t1", text: "가방 정리하기", done: false },
+        { id: "t2", text: "책 읽기", done: false }
+      ]
+    };
+
+    function loadLocalTodos() {
+      const raw = localStorage.getItem("family_todos_v1");
+      todosByChild = raw ? JSON.parse(raw) : structuredClone(DEFAULT_TODOS);
+    }
+
+    function saveTodos() {
+      if (hasFirebase && dbRef && dbSet) {
+        dbSet(dbRef, todosByChild);
+      } else {
+        localStorage.setItem("family_todos_v1", JSON.stringify(todosByChild));
+        renderTodos();
+      }
+    }
+
+    async function initStore() {
+      if (!hasFirebase) {
+        syncBadge.textContent = "임시 저장 모드 (Firebase 연결 전)";
+        syncBadge.className = "badge local";
+        loadLocalTodos();
+        renderTodos();
+        return;
+      }
+      try {
+        const { initializeApp } = await import("https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js");
+        const { getDatabase, ref, onValue, set } = await import("https://www.gstatic.com/firebasejs/11.0.2/firebase-database.js");
+        const app = initializeApp(fbCfg);
+        const db = getDatabase(app);
+        dbRef = ref(db, "familyDashboard/todos");
+        dbSet = set;
+        syncBadge.textContent = "실시간 가족 동기화 중";
+        syncBadge.className = "badge live";
+        onValue(dbRef, (snap) => {
+          const val = snap.val();
+          if (val) {
+            todosByChild = val;
+          } else {
+            todosByChild = structuredClone(DEFAULT_TODOS);
+            dbSet(dbRef, todosByChild);
+          }
+          renderTodos();
+        });
+      } catch (e) {
+        syncBadge.textContent = "Firebase 연결 오류 · 임시 모드";
+        syncBadge.className = "badge local";
+        loadLocalTodos();
+        renderTodos();
+      }
+    }
+
+    function renderTabs() {
+      const box = document.getElementById("childTabs");
+      box.innerHTML = "";
+      children.forEach((c) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "tab" + (c.id === activeChild ? " active" : "");
+        btn.textContent = `${c.emoji || ""} ${c.name}`.trim();
+        btn.addEventListener("click", () => {
+          activeChild = c.id;
+          renderTabs();
+          renderTodos();
+        });
+        box.appendChild(btn);
+      });
+    }
+
+    function renderTodos() {
+      const listEl = document.getElementById("todoList");
+      const items = todosByChild[activeChild] || [];
+      listEl.innerHTML = "";
+      if (!items.length) {
+        listEl.innerHTML = '<div class="empty">아직 등록된 할 일이 없어요. 위에서 추가해 보세요!</div>';
+        return;
+      }
+      items.forEach((item, idx) => {
+        const row = document.createElement("div");
+        row.className = "todo-item" + (item.done ? " done" : "");
+
+        const left = document.createElement("div");
+        left.className = "todo-left";
+        const check = document.createElement("div");
+        check.className = "check-box";
+        check.textContent = item.done ? "✓" : "";
+        const txt = document.createElement("div");
+        txt.className = "todo-text";
+        txt.textContent = item.text;
+        left.append(check, txt);
+
+        left.addEventListener("click", () => {
+          items[idx].done = !items[idx].done;
+          todosByChild[activeChild] = items;
+          saveTodos();
+        });
+
+        const del = document.createElement("button");
+        del.type = "button";
+        del.className = "del-btn";
+        del.textContent = "✕";
+        del.title = "삭제";
+        del.addEventListener("click", (e) => {
+          e.stopPropagation();
+          items.splice(idx, 1);
+          todosByChild[activeChild] = items;
+          saveTodos();
+        });
+
+        row.append(left, del);
+        listEl.appendChild(row);
+      });
+    }
+
+    document.getElementById("todoForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const input = document.getElementById("todoInput");
+      const text = input.value.trim();
+      if (!text) return;
+      const items = todosByChild[activeChild] || [];
+      items.push({ id: `t_${Date.now()}`, text, done: false });
+      todosByChild[activeChild] = items;
+      input.value = "";
+      saveTodos();
+    });
+
+    document.getElementById("resetDoneBtn").addEventListener("click", () => {
+      const items = todosByChild[activeChild] || [];
+      items.forEach((it) => { it.done = false; });
+      todosByChild[activeChild] = items;
+      saveTodos();
+    });
+
+    renderTabs();
+    initStore();
+  </script>
+</body>
+</html>
