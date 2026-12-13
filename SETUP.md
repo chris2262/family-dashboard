@@ -12,8 +12,20 @@
 - `config.js`에 학교 코드를 넣지 않아도 대시보드 화면에서 학교명을 검색해 선택할 수 있어요.
 - 아이들 학교명을 피콜로에게 알려 주시면 제가 `config.js`에 미리 박아 드릴게요.
 
-## 3. GitHub Pages로 무료 호스팅하기
-1. GitHub에 새 저장소(예: `family-dashboard`)를 만들고 `family-dashboard/` 안의 파일(`index.html`, `config.js`)을 업로드
-   - 피클 앱에서 GitHub를 연결해 주시면 제가 바로 저장소에 올려 드릴 수 있어요.
-2. 저장소 **Settings → Pages → Build and deployment**에서 `main` 브랜치(`/root`) 선택 후 저장
-3. 몇 분 뒤 나오는 `https://<아이디>.github.io/family-dashboard/` 주소를 아이들 폰/태블릿 홈 화면에 추가하면 끝!
+## 3. GitHub Pages 호스팅 (완료 ✅)
+- 사이트 주소: **https://chris2262.github.io/family-dashboard/**
+- 저장소: https://github.com/chris2262/family-dashboard (공개)
+- Pages 설정: **Source = `gh-pages` 브랜치 / (root)**, Build and deployment = Deploy from a branch (legacy), HTTPS 적용됨
+
+> ⚠️ 사이트는 `gh-pages` 브랜치에서 배포됩니다. `main`만 고치면 사이트에는 반영되지 않으니,
+> 파일을 수정한 뒤에는 `main`과 `gh-pages` 두 브랜치에 모두 올려 주세요. (아래 명령)
+>
+> ```
+> git add . && git commit -m "내용 수정" && git push origin main
+> git push origin main:gh-pages
+> ```
+>
+> 또는 저장소 **Settings → Pages**에서 Source를 `main` /(root)으로 바꾸면 `main`만 올려도 됩니다.
+
+## 4. 아이들 기기에 추가하기
+- 아이들 폰·태블릿 브라우저에서 위 주소를 연 뒤 **홈 화면에 추가**하면 앱처럼 쓸 수 있어요.
